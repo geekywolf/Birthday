@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday My Darling 💕</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Parisienne&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Inline minimal CSS for the floating hearts so it loads instantly -->
+  <style>
+          .floating-hearts {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;     /* never blocks clicks on the envelope */
+            overflow: hidden;
+            z-index: 0;               /* sits behind the envelope */
+          }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -60px;            /* starts off-screen at the bottom */
+      color: #ff4fa3;
+      line-height: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter:
+        drop-shadow(0 0 6px rgba(255, 105, 180, 0.85))
+        drop-shadow(0 0 14px rgba(255, 128, 184, 0.55));
+      animation-name: float-up;
+      animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      animation-iteration-count: infinite;
+      animation-fill-mode: both;
+    }
+
+    @keyframes float-up {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.6);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.85;
+      }
+      50% {
+        transform: translate3d(var(--drift, 0px), -55vh, 0) scale(1);
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 0px) * 2), -110vh, 0) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Ensure the envelope sits above the hearts */
+    .envelope-stage,
+    .birthday-title,
+    .click-me {
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="birthday-title">Happy Birthday My Darling</h1>
+
+  <div class="envelope-stage">
+    <div class="envelope" role="img" aria-label="Pink birthday envelope">
+      <div class="envelope__body">
+        <div class="flap flap--bottom"></div>
+        <div class="flap flap--left"></div>
+        <div class="flap flap--right"></div>
+        <div class="flap flap--top"></div>
+
+        <a
+          href="transition.html"
+          class="envelope__seal"
+          aria-label="Open your birthday surprise">
+          <span class="seal__character">♥</span>
+        </a>
+        <div class="envelope__frame"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="click-me">
+    <span class="click-me__arrow" id="bounce-arrow" aria-hidden="true">⬆️</span>
+    <span class="click-me__text">Click the heart!</span>
+  </p>
+
+  <!-- Container for the floating background hearts -->
+  <div class="floating-hearts" id="floating-hearts" aria-hidden="true"></div>
+
+  <script>
+    // ============================================================
+    // 1. Arrow bounce (unchanged, your original)
+    // ============================================================
+    window.addEventListener('load', function () {
+      var el = document.getElementById('bounce-arrow');
+      if (!el) { console.error('Arrow element not found!'); return; }
+
+      el.style.display    = 'inline-block';
+      el.style.willChange = 'transform';
+
+      var amplitude = 40;
+      var duration  = 3200;
+      var start     = null;
+
+      function frame(now) {
+        if (start === null) start = now;
+        var progress = ((now - start) % duration) / duration;
+        var offset   = -Math.abs(Math.sin(progress * Math.PI * 2)) * amplitude;
+        el.style.transform = 'translateY(' + offset.toFixed(2) + 'px)';
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      console.log('Bounce started!');
+    });
+
+    // ============================================================
+    // 2. Floating hearts — deferred so they NEVER block first paint
+    // ============================================================
+    (function () {
+      'use strict';
+
+      var TOTAL_HEARTS = 25;
+
+      function rand(min, max) { return Math.random() * (max - min) + min; }
+
+      function spawnHearts() {
+        var container = document.getElementById('floating-hearts');
+        if (!container) return;
+
+        // Heart size scaled to viewport width (clamped between 18–42px)
+        var vw     = Math.min(window.innerWidth, 1400);
+        var minPx  = Math.max(18, vw * 0.018);   // ~1.8% of vw
+        var maxPx  = Math.max(28, vw * 0.032);   // ~3.2% of vw
+
+        // Build everything in a fragment for ONE single DOM insert
+        var frag = document.createDocumentFragment();
+
+        for (var i = 0; i < TOTAL_HEARTS; i++) {
+          var h = document.createElement('span');
+          h.className   = 'floating-heart';
+          h.textContent = '♥';
+
+          var size     = rand(minPx, maxPx);
+          var leftPct  = rand(0, 100);                   // start anywhere horizontally
+          var drift    = rand(-80, 80);                  // sideways sway in px
+          var duration = rand(8, 14);                    // 8–14s per rise (slow & dreamy)
+          var delay    = rand(0, 6);                     // staggered entry over 6s
+
+          h.style.left              = leftPct.toFixed(1) + '%';
+          h.style.fontSize          = size.toFixed(0) + 'px';
+          h.style.setProperty('--drift', drift.toFixed(0) + 'px');
+          h.style.animationDuration = duration.toFixed(1) + 's';
+          h.style.animationDelay    = (-delay).toFixed(1) + 's';
+          /* Negative delay starts hearts mid-animation, so the screen
+             is populated immediately instead of being empty for 6s. */
+
+          frag.appendChild(h);
+        }
+
+        container.appendChild(frag);
+        console.log('[hearts] spawned', TOTAL_HEARTS);
+      }
+
+      // Defer spawning until the browser is idle so it never blocks first paint.
+      // Falls back to setTimeout for browsers without requestIdleCallback (Safari).
+      var schedule = window.requestIdleCallback || function (cb) { setTimeout(cb, 50); };
+      schedule(spawnHearts, { timeout: 500 });
+    })();
+  </script>
+
+</body>
+</html>

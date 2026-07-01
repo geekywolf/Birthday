@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Letter For My Darling 💕</title>
+
+  <style>
+    /* Fonts — short separate imports so URLs never get mangled */
+    @import url("https://fonts.googleapis.com");
+    @import url("https://fonts.googleapis.com");
+    @import url("https://fonts.googleapis.com");
+    @import url("https://fonts.googleapis.com");
+
+
+    :root {
+      /* Background */
+      --pink-bg-1:    #ffe6f2;
+      --pink-bg-2:    #ffc1dd;
+
+      /* 3D rod palette — more stops for cylinder shading */
+      --rod-shadow:   #7a0e44;
+      --rod-dark:     #a31761;
+      --rod-mid:      #d8347f;
+      --rod-light:    #ff9ec7;
+      --rod-shine:    #ffd9ea;
+
+      /* Aged parchment palette */
+      --parchment-1:  #fbf1d6;   /* was #f5e6c4 — lighter core cream */
+      --parchment-2:  #f5e6bf;   /* was #efd9a8 — lighter edge cream */
+      --parchment-3:  #d9b97e;   /* deep edge */
+      --parchment-shadow: #b89464;
+
+      /* Ink colour — slightly blue-black like old fountain-pen ink */
+      --ink:          #2d1b3d;
+      --accent:       #6b1e3d;
+      --heart-color:  #c41e5a;
+
+      /* Gold caps */
+      --gold:         #f5c842;
+      --gold-hi:      #ffe27a;
+      --gold-lo:      #8a6f1c;
+    }
+
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(ellipse at top, var(--pink-bg-1) 0%, var(--pink-bg-2) 100%);
+      font-family: 'Quicksand', sans-serif;
+      color: var(--ink);
+      padding: 36px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       Page title
+       ============================================================ */
+    .letter-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      text-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.6),
+        0 6px 18px rgba(230, 62, 145, 0.4);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ============================================================
+       Scroll — rods wrap slightly outside the parchment
+       ============================================================ */
+    .scroll {
+      position: relative;
+      width: min(680px, 92vw);
+      margin: 0 auto;
+      z-index: 2;
+      filter: drop-shadow(0 18px 36px rgba(120, 14, 70, 0.35));
+    }
+
+    /* ---- 3D pink rolled rods ---- */
+    .scroll__rod {
+      position: relative;
+      height: 44px;
+      /* Rods extend slightly past the parchment on both sides */
+      margin: 0 -10px;
+      border-radius: 26px;
+
+      /* Multi-stop gradient gives a true cylindrical shading */
+      background: linear-gradient(
+        to bottom,
+        var(--rod-shadow) 0%,
+        var(--rod-dark)   8%,
+        var(--rod-light)  30%,
+        var(--rod-shine)  38%,
+        var(--rod-light)  46%,
+        var(--rod-mid)    65%,
+        var(--rod-dark)   90%,
+        var(--rod-shadow) 100%
+      );
+
+      box-shadow:
+        /* The dark band where rod meets paper */
+        0 6px 8px -4px rgba(122, 14, 68, 0.7),
+        /* Outer ambient shadow */
+        0 4px 12px rgba(120, 14, 70, 0.35),
+        /* Inner top highlight strip */
+        inset 0 2px 0 rgba(255, 255, 255, 0.55),
+        /* Inner bottom dark strip */
+        inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    /* The cylindrical "end caps" of each rod — concentric rings */
+    .scroll__rod::before,
+    .scroll__rod::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 48px;
+      height: 56px;
+      border-radius: 50%;
+      background:
+        radial-gradient(
+          ellipse 60% 75% at 50% 50%,
+          var(--rod-shine) 0%,
+          var(--rod-light) 25%,
+          var(--rod-mid) 55%,
+          var(--rod-dark) 85%,
+          var(--rod-shadow) 100%
+        );
+      box-shadow:
+        0 4px 8px rgba(120, 14, 70, 0.5),
+        inset 0 0 6px rgba(0, 0, 0, 0.3);
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+    .scroll__rod::before { left:  -22px; }
+    .scroll__rod::after  { right: -22px; }
+
+    /* Inner gold pin in the centre of each end cap */
+    .scroll__rod-cap-inner {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 35% 30%,
+        var(--gold-hi),
+        var(--gold) 55%,
+        var(--gold-lo)
+      );
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.7),
+        0 1px 3px rgba(0, 0, 0, 0.4);
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+    .scroll__rod-cap-inner--left  { left:  -7px; }
+    .scroll__rod-cap-inner--right { right: -7px; }
+
+    /* ============================================================
+       Aged parchment paper
+       ============================================================ */
+    .scroll__parchment {
+      position: relative;
+
+      /* Layered backgrounds: edge vignette + fibrous noise + base cream */
+      background:
+        /* Subtle horizontal age stains */
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 28px,
+          rgba(184, 148, 100, 0.08) 29px,
+          transparent 30px
+        ),
+        /* Edge vignette — darker at top, bottom, and corners */
+        radial-gradient(
+          ellipse 100% 80% at 50% 50%,
+          transparent 40%,
+          rgba(184, 148, 100, 0.18) 100%
+        ),
+        /* Vertical paper tone variation */
+        linear-gradient(
+          to bottom,
+          var(--parchment-2) 0%,
+          var(--parchment-1) 20%,
+          var(--parchment-1) 80%,
+          var(--parchment-2) 100%
+        );
+
+      padding: 40px clamp(28px, 5vw, 56px);
+
+      box-shadow:
+        /* Inner glow + inner edge shading on left/right */
+        inset 18px 0 28px -16px var(--parchment-shadow),
+        inset -18px 0 28px -16px var(--parchment-shadow);
+    }
+
+    /* Heavy curl shadows where parchment meets the rods */
+    .scroll__parchment::before,
+    .scroll__parchment::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      pointer-events: none;
+    }
+    .scroll__parchment::before {
+      top: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(122, 14, 68, 0.45) 0%,
+        rgba(184, 148, 100, 0.25) 40%,
+        transparent 100%
+      );
+    }
+    .scroll__parchment::after {
+      bottom: 0;
+      background: linear-gradient(
+        to top,
+        rgba(122, 14, 68, 0.45) 0%,
+        rgba(184, 148, 100, 0.25) 40%,
+        transparent 100%
+      );
+    }
+
+    /* ============================================================
+       Letter typography — fountain pen handwriting
+       ============================================================ */
+    
+    .letter {
+        font-family: 'Dancing Script', 'Brush Script MT', cursive;
+        /* Fluid sizing: 1.25rem on tiny phones → 1.82rem on desktop */
+        font-size: clamp(1.25rem, 4.2vw, 1.82rem);
+        font-weight: 300;
+        line-height: 1.5;
+        color: var(--ink);
+        text-align: left;
+        text-shadow: 0 0 0.5px rgba(45, 27, 61, 0.3);
+        /* Prevent narrow phones from breaking long words mid-line */
+        word-break: break-word;
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+
+
+    .letter p + p { margin-top: 0.6em; }
+
+    .letter__salutation {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 400;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      color: var(--accent);
+      margin-bottom: 0.6em;
+      line-height: 1;
+    }
+
+    /* Drop-cap on first paragraph */
+    .letter__body:first-of-type::first-letter {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3.2em;
+      float: left;
+      line-height: 0.8;
+      padding: 0.08em 0.1em 0 0;
+      color: var(--accent);
+      text-shadow: 0 2px 4px rgba(122, 14, 68, 0.3);
+    }
+
+    
+    .letter__divider {
+    text-align: center;
+    color: var(--heart-color);
+    font-size: 1.4rem;       /* was 1rem — +40% */
+    margin: 0.8em 0;
+    opacity: 0.55;
+    letter-spacing: 0.7em;
+    }
+
+
+    .letter__closing {
+      margin-top: 1em;
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+      color: var(--accent);
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    .letter__closing span {
+      display: block;
+    }
+
+    /* ============================================================
+       Floating background hearts
+       ============================================================ */
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -60px;
+      color: #ff4fa3;
+      line-height: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter:
+        drop-shadow(0 0 6px rgba(255, 105, 180, 0.85))
+        drop-shadow(0 0 14px rgba(255, 128, 184, 0.55));
+      animation-name: float-up;
+      animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      animation-iteration-count: infinite;
+      animation-fill-mode: both;
+    }
+
+    @keyframes float-up {
+      0%   { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+      10%  { opacity: 0.75; }
+      50%  { transform: translate3d(var(--drift, 0px), -55vh, 0) scale(1); }
+      90%  { opacity: 0.6; }
+      100% { transform: translate3d(calc(var(--drift, 0px) * 2), -110vh, 0) scale(1.1); opacity: 0; }
+    }
+
+    /* ============================================================
+       Mobile polish
+       ============================================================ */
+    /* ============================================================
+   RESPONSIVE — Tablets (≤ 768px)
+   ============================================================ */
+    @media (max-width: 768px) {
+    body { padding: 28px 16px 44px; }
+
+    .letter-title {
+        font-size: clamp(2rem, 7vw, 3rem);
+        margin-bottom: 16px;
+    }
+
+    .scroll { width: min(680px, 94vw); }
+
+    .scroll__parchment {
+        padding: 36px clamp(22px, 4.5vw, 44px);
+    }
+
+    .scroll__rod { height: 40px; }
+    .scroll__rod::before,
+    .scroll__rod::after {
+        width: 42px;
+        height: 50px;
+    }
+    .scroll__rod::before { left: -20px; }
+    .scroll__rod::after  { right: -20px; }
+    .scroll__rod-cap-inner { width: 16px; height: 20px; }
+    .scroll__rod-cap-inner--left  { left:  -6px; }
+    .scroll__rod-cap-inner--right { right: -6px; }
+    }
+
+    /* ============================================================
+    RESPONSIVE — Phones (≤ 520px)
+    ============================================================ */
+    @media (max-width: 520px) {
+        body { padding: 20px 12px 36px; }
+
+        .scroll {
+            width: 94vw;
+            /* Drop-shadow softened on small screens (cheaper to render) */
+            filter: drop-shadow(0 12px 24px rgba(120, 14, 70, 0.3));
+        }
+
+        .scroll__parchment {
+            padding: 30px 20px;
+        }
+
+        .scroll__rod {
+            height: 32px;
+            margin: 0 -8px;
+            border-radius: 20px;
+        }
+        .scroll__rod::before,
+        .scroll__rod::after {
+            width: 34px;
+            height: 40px;
+        }
+        .scroll__rod::before { left: -16px; }
+        .scroll__rod::after  { right: -16px; }
+        .scroll__rod-cap-inner {
+            width: 12px;
+            height: 16px;
+        }
+        .scroll__rod-cap-inner--left  { left:  -4px; }
+        .scroll__rod-cap-inner--right { right: -4px; }
+
+        .letter {
+            line-height: 1.45;
+        }
+        .letter p + p { margin-top: 0.5em; }
+
+        .letter__salutation {
+            margin-bottom: 0.4em;
+        }
+
+        .letter__body:first-of-type::first-letter {
+            font-size: 2.6em;
+            padding: 0.06em 0.08em 0 0;
+        }
+
+        .letter__divider {
+            font-size: 1.15rem;
+            letter-spacing: 0.5em;
+            margin: 0.6em 0;
+        }
+
+        .letter__closing { margin-top: 0.8em; }
+    }
+
+    /* ============================================================
+    RESPONSIVE — Tiny phones (≤ 360px, e.g. iPhone SE 1st gen)
+    ============================================================ */
+    @media (max-width: 360px) {
+        body { padding: 16px 8px 28px; }
+
+        .scroll { width: 96vw; }
+
+        .scroll__parchment {
+            padding: 24px 16px;
+        }
+
+        .scroll__rod {
+            height: 26px;
+            margin: 0 -6px;
+            border-radius: 16px;
+        }
+        .scroll__rod::before,
+        .scroll__rod::after {
+            width: 28px;
+            height: 32px;
+        }
+        .scroll__rod::before { left: -13px; }
+        .scroll__rod::after  { right: -13px; }
+        .scroll__rod-cap-inner {
+            width: 10px;
+            height: 13px;
+        }
+        .scroll__rod-cap-inner--left  { left:  -3px; }
+        .scroll__rod-cap-inner--right { right: -3px; }
+
+        .letter__body:first-of-type::first-letter {
+            font-size: 2.3em;
+        }
+    }
+
+    /* ============================================================
+    RESPONSIVE — Landscape phones (short height)
+    ============================================================ */
+    @media (max-height: 480px) and (orientation: landscape) {
+        body { padding: 16px 20px 24px; }
+        .scroll__parchment { padding: 24px 32px; }
+    }
+
+    /* ============================================================
+    ACCESSIBILITY — Respect reduced-motion preference
+    ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+        .floating-heart {
+            animation: none !important;
+            opacity: 0;
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <article class="scroll" aria-label="A handwritten love letter">
+
+    <div class="scroll__rod scroll__rod--top" aria-hidden="true">
+      <span class="scroll__rod-cap-inner scroll__rod-cap-inner--left"></span>
+      <span class="scroll__rod-cap-inner scroll__rod-cap-inner--right"></span>
+    </div>
+
+    <div class="scroll__parchment">
+      <div class="letter">
+        <p class="letter__salutation">Mine,</p>
+
+        <p class="letter__body">
+          I hope this letter finds you in good health and your usual cheerfulness.
+          Images of your bright, warm and inviting smile run through my mind as I type this,
+          illuminating my own smile like the soft light at the crack of dawn. Your beautiful
+          face, your amazing eyes, the depth from which become a conduit that expresses but
+          a fraction of the love you give me.
+        </p>
+
+        <p class="letter__divider">♥ ♥ ♥</p>
+
+        <p class="letter__body">
+          Loving you has been a series of lessons. With you I have learnt what it truly means
+          to feel and receive love, loving you has taught me to be a better lover of myself,
+          for how can I be careless with something you handle with so much passion and
+          devotion? With you I have come to truly understand the verse in 1 Corinthians, for
+          truly your love is patient and your love is kind, and your kindness has enveloped
+          my world in something that feels akin to a warm motherly hug.
+        </p>
+
+        <p class="letter__body">
+          I know they say love should not boast and should not be proud, but I do not think
+          Paul had ever been loved by you because he, like me, would be professing the
+          goodness of your love from the top of every roof, crying your name far and wide,
+          into every gathering and silence, until even the wilderness knew you by heart.
+        </p>
+
+        <p class="letter__divider">♥ ♥ ♥</p>
+
+        <p class="letter__body">
+          I love you so deeply and so fiercely. You're my woman and I thank the universe
+          every day that our paths crossed, even though I'm sure I would have found you in
+          every universe and in every lifetime. Were you to be born a creature of the sea I
+          would have been the ocean, just so I could feel you swim within my depths. Were
+          you predator I would have been prey, so that I might die happy knowing I was with
+          you as it ends, so the last thing I'd feel would be your precious lips on my neck
+          which, I confess, I have never tired of.
+        </p>
+
+        <p class="letter__body">
+          I love you so, so much, my baby, my woman, MINE ♥.
+        </p>
+
+        <p class="letter__closing">
+          <span>Sincerely,</span>
+          <span>Yours. ♥</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="scroll__rod scroll__rod--bottom" aria-hidden="true">
+      <span class="scroll__rod-cap-inner scroll__rod-cap-inner--left"></span>
+      <span class="scroll__rod-cap-inner scroll__rod-cap-inner--right"></span>
+    </div>
+
+  </article>
+
+  <div class="floating-hearts" id="floating-hearts" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TOTAL_HEARTS = 25;
+
+      function rand(min, max) { return Math.random() * (max - min) + min; }
+
+      function spawnHearts() {
+        var container = document.getElementById('floating-hearts');
+        if (!container) return;
+
+        var vw    = Math.min(window.innerWidth, 1400);
+        var minPx = Math.max(18, vw * 0.018);
+        var maxPx = Math.max(28, vw * 0.032);
+
+        var frag = document.createDocumentFragment();
+
+        for (var i = 0; i < TOTAL_HEARTS; i++) {
+          var h = document.createElement('span');
+          h.className   = 'floating-heart';
+          h.textContent = '♥';
+
+          var size     = rand(minPx, maxPx);
+          var leftPct  = rand(0, 100);
+          var drift    = rand(-80, 80);
+          var duration = rand(9, 15);
+          var delay    = rand(0, 6);
+
+          h.style.left              = leftPct.toFixed(1) + '%';
+          h.style.fontSize          = size.toFixed(0) + 'px';
+          h.style.setProperty('--drift', drift.toFixed(0) + 'px');
+          h.style.animationDuration = duration.toFixed(1) + 's';
+          h.style.animationDelay    = (-delay).toFixed(1) + 's';
+
+          frag.appendChild(h);
+        }
+
+        container.appendChild(frag);
+      }
+
+      var schedule = window.requestIdleCallback || function (cb) { setTimeout(cb, 50); };
+      schedule(spawnHearts, { timeout: 500 });
+    })();
+  </script>
+
+</body>
+</html>
