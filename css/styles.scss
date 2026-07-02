@@ -1,41 +1,27 @@
 // ============================================================
-// Barbie Birthday Envelope — styles.scss  (mobile-optimised)
-// Compile with:  npx sass styles.scss styles.css
+// Barbie Birthday Envelope — styles.scss  (mobile-fixed)
+// Compile with:  npx sass styles.scss css/styles.css
 // ============================================================
 
 @use 'sass:color';
 
 
-// ---- Colour variables ----------------------------------------
+// ---- Colour palette ------------------------------------------
 
-// Barbie pink envelope palette
-$pink-body:    #ff4fa3;
-$pink-top:     #e63e91;
-$pink-bottom:  #ff73b8;
-$pink-sides:   #f24aa0;
+$pink-body:   #ff4fa3;
+$pink-top:    #e63e91;
+$pink-bottom: #ff73b8;
+$pink-sides:  #f24aa0;
 
-// Gold seal (luxe wax-seal tones)
-$gold:         #f5c842;
-$gold-ring:    #c9a82c;
-$gold-hi:      #ffe27a;     // soft highlight for the gold gradient
+$gold:        #f5c842;
+$gold-ring:   #c9a82c;
+$gold-hi:     #ffe27a;
 
-// Heart character colour — deep red so it pops on gold
-$heart-color:  #b8242a;
+$heart-color: #b8242a;
 
-// Page palette
-$page-bg:      #ffe6f2;
-$page-bg-2:    #ffc1dd;
-$text-dark:    #c2185b;
-
-
-// ---- Size variables ------------------------------------------
-
-$env-width:   540px;
-$env-height:  360px;
-$env-half-w:  270px;
-$env-half-h:  180px;
-
-$page-gutter: 32px;
+$page-bg:     #ffe6f2;
+$page-bg-2:   #ffc1dd;
+$text-dark:   #c2185b;
 
 
 // ---- Reset ---------------------------------------------------
@@ -66,7 +52,7 @@ body {
 }
 
 
-// ---- Top heading ---------------------------------------------
+// ---- Title ---------------------------------------------------
 
 .birthday-title {
   font-family: 'Great Vibes', 'Parisienne', cursive;
@@ -85,39 +71,63 @@ body {
 
 
 // =============================================================
-// RESPONSIVE ENVELOPE
-// Scales the whole 540x360 unit uniformly so the CSS-triangle
-// flaps can never break on small screens.
+// ENVELOPE — fully responsive via CSS custom properties
+//
+// THE FIX:
+//   The old code used transform: scale() to shrink the envelope
+//   on mobile. The problem: scale() only changes how it LOOKS,
+//   not its actual layout size. So the envelope still occupied
+//   540×360px of space, and the flap borders (hardcoded in px)
+//   were not proportionally correct at the scaled visual size.
+//
+//   The fix: drive ALL dimensions from CSS custom properties
+//   set at runtime. --env-w uses CSS min() to pick the smaller
+//   of 540px (full size) or the available viewport width.
+//   Every flap border, the seal, and the frame all read from
+//   these variables — so the X pattern is ALWAYS geometrically
+//   perfect regardless of screen width.
 // =============================================================
 
 .envelope-stage {
-  --env-scale: #{"min(1, calc((100vw - #{$page-gutter * 2}) / #{$env-width}))"};
-
-  width:  calc(#{$env-width}  * var(--env-scale));
-  height: calc(#{$env-height} * var(--env-scale));
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   margin: 16px 0;
 }
 
 .envelope {
+  // ----------------------------------------------------------
+  // Core size variables — all computed at browser render time.
+  //
+  //  --env-w   full 540px on desktop; shrinks to fill screen
+  //  --env-h   always 2/3 of width → keeps the 3:2 ratio
+  //  --half-w  exactly half the width  → left/right flap borders
+  //  --half-h  exactly half the height → top/bottom flap borders
+  //  --seal-sz seal circle scales with the envelope (~14% of w)
+  //  --seal-fn heart character scales with the seal
+  // ----------------------------------------------------------
+  --env-w:   #{"min(540px, calc(100vw - 32px))"};
+  --env-h:   calc(var(--env-w) * 2 / 3);
+  --half-w:  calc(var(--env-w) / 2);
+  --half-h:  calc(var(--env-h) / 2);
+  --seal-sz: calc(var(--env-w) * 78 / 540);
+  --seal-fn: calc(var(--seal-sz) * 44 / 78);
+
   position: relative;
-  width:  $env-width;
-  height: $env-height;
-  cursor: pointer;
-  transform: scale(var(--env-scale));
-  transform-origin: center center;
-  filter: drop-shadow(0 14px 36px rgba($pink-top, 0.55));
+  width:    var(--env-w);
+  height:   var(--env-h);
+  cursor:   pointer;
+  filter:   drop-shadow(0 14px 36px rgba($pink-top, 0.55));
   transition: transform 0.35s ease;
 
   &:hover {
-    transform: scale(calc(var(--env-scale) * 1.02)) translateY(-4px);
+    transform: translateY(-4px) scale(1.02);
   }
 }
 
 
-// ---- Pink body rectangle -------------------------------------
+// ---- Pink rectangle body -------------------------------------
 
 .envelope__body {
   position: absolute;
@@ -128,7 +138,11 @@ body {
 }
 
 
-// ---- Flaps ---------------------------------------------------
+// ---- Triangular flaps ----------------------------------------
+// Each flap is a zero-size box; its CSS borders form a triangle.
+// Border widths use --half-w / --half-h so they always equal
+// exactly half the envelope's current dimensions → the four
+// triangles meet precisely in the centre at any screen size.
 
 .flap {
   position: absolute;
@@ -136,87 +150,80 @@ body {
   height: 0;
 }
 
+// Triangle pointing UP from the bottom edge
 .flap--bottom {
   bottom: 0;
-  left: 0;
-  border-left:   $env-half-w solid transparent;
-  border-right:  $env-half-w solid transparent;
-  border-bottom: $env-half-h solid $pink-bottom;
+  left:   0;
+  border-left:   var(--half-w) solid transparent;
+  border-right:  var(--half-w) solid transparent;
+  border-bottom: var(--half-h) solid $pink-bottom;
   z-index: 1;
 }
 
+// Triangle pointing RIGHT from the left edge
 .flap--left {
-  top: 0;
+  top:  0;
   left: 0;
-  border-top:    $env-half-h solid transparent;
-  border-bottom: $env-half-h solid transparent;
-  border-left:   $env-half-w solid $pink-sides;
+  border-top:    var(--half-h) solid transparent;
+  border-bottom: var(--half-h) solid transparent;
+  border-left:   var(--half-w) solid $pink-sides;
   z-index: 2;
 }
 
+// Triangle pointing LEFT from the right edge
 .flap--right {
-  top: 0;
+  top:   0;
   right: 0;
-  border-top:    $env-half-h solid transparent;
-  border-bottom: $env-half-h solid transparent;
-  border-right:  $env-half-w solid $pink-sides;
+  border-top:    var(--half-h) solid transparent;
+  border-bottom: var(--half-h) solid transparent;
+  border-right:  var(--half-w) solid $pink-sides;
   z-index: 2;
 }
 
+// Triangle pointing DOWN from the top edge
 .flap--top {
-  top: 0;
+  top:  0;
   left: 0;
-  border-left:  $env-half-w solid transparent;
-  border-right: $env-half-w solid transparent;
-  border-top:   $env-half-h solid $pink-top;
+  border-left:  var(--half-w) solid transparent;
+  border-right: var(--half-w) solid transparent;
+  border-top:   var(--half-h) solid $pink-top;
   z-index: 3;
 }
 
 
 // =============================================================
-// GOLD WAX SEAL — with luxe sparkle/shine sweep
-// -------------------------------------------------------------
-// Three layered effects:
-//   1. Gold radial gradient + ring          (.envelope__seal)
-//   2. Diagonal shine sweep across the face (::before pseudo)
-//   3. Twinkling sparkle pinpoint           (::after pseudo)
+// GOLD WAX SEAL
 // =============================================================
 
 .envelope__seal {
   position: absolute;
-  top: 50%;
+  top:  50%;
   left: 50%;
-  width: 78px;
-  height: 78px;
+  width:  var(--seal-sz);
+  height: var(--seal-sz);
   border-radius: 50%;
 
-  // Polished gold with a soft top-left highlight
-  background:
-    radial-gradient(
-      circle at 32% 30%,
-      $gold-hi 0%,
-      $gold 55%,
-      color.adjust($gold, $lightness: -8%) 100%
-    );
+  background: radial-gradient(
+    circle at 32% 30%,
+    $gold-hi 0%,
+    $gold 55%,
+    color.adjust($gold, $lightness: -8%) 100%
+  );
   border: 3px solid $gold-ring;
 
   display: grid;
   place-items: center;
-  text-align: center;
   text-decoration: none;
-
   transform: translate(-50%, -50%);
-  transform-origin: center center;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
-
   box-shadow:
     0 0 0 4px rgba($gold, 0.30),
     0 0 24px rgba($gold-ring, 0.55);
   z-index: 10;
   cursor: pointer;
-  overflow: hidden;                 // clips the shine sweep to the circle
+  overflow: hidden;
 
-  // ---- Shine sweep (diagonal highlight that travels across) ----
+  // Diagonal shine sweep
   &::before {
     content: '';
     position: absolute;
@@ -229,15 +236,14 @@ body {
       rgba(#fff, 0.85) 50%,
       transparent 70%
     );
-    // Start far off to the left, then sweep across to the right
     transform: translateX(-120%);
     animation: seal-shine 3.6s ease-in-out infinite;
     animation-delay: 0.6s;
-    mix-blend-mode: screen;         // brightens gold rather than overlaying grey
+    mix-blend-mode: screen;
     z-index: 1;
   }
 
-  // ---- Sparkle pinpoint (a tiny twinkling star) ---------------
+  // Sparkle pinpoint
   &::after {
     content: '';
     position: absolute;
@@ -256,7 +262,7 @@ body {
     opacity: 0;
     transform: scale(0.4);
     animation: seal-sparkle 3.6s ease-in-out infinite;
-    animation-delay: 1.4s;          // twinkle as the sweep passes by
+    animation-delay: 1.4s;
     z-index: 2;
   }
 
@@ -276,7 +282,7 @@ body {
 
 .seal__character {
   font-family: 'Segoe UI Symbol', 'Apple Color Emoji', 'Segoe UI Emoji', serif;
-  font-size: 44px;
+  font-size: var(--seal-fn);
   line-height: 1;
   color: $heart-color;
   font-weight: 700;
@@ -285,37 +291,37 @@ body {
   text-shadow: 0 1px 0 rgba(#fff, 0.35);
   animation: heartbeat 1.4s ease-in-out infinite;
   position: relative;
-  z-index: 3;                       // keeps the heart above the shine sweep
+  z-index: 3;
 }
 
-// ---- Seal animations ----------------------------------------
+
+// ---- Animations ----------------------------------------------
 
 @keyframes heartbeat {
   0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.18); }
+  50%       { transform: scale(1.18); }
 }
 
 @keyframes seal-shine {
-  // Long pause at the start of each loop so the sweep feels occasional
-  0%   { transform: translateX(-120%); opacity: 0; }
-  10%  { opacity: 1; }
-  35%  { transform: translateX(120%);  opacity: 1; }
-  36%, 100% { transform: translateX(120%); opacity: 0; }
+  0%        { transform: translateX(-120%); opacity: 0; }
+  10%       { opacity: 1; }
+  35%       { transform: translateX(120%);  opacity: 1; }
+  36%, 100% { transform: translateX(120%);  opacity: 0; }
 }
 
 @keyframes seal-sparkle {
-  0%, 20%      { opacity: 0; transform: scale(0.4) rotate(0deg); }
-  25%          { opacity: 1; transform: scale(1.1) rotate(20deg); }
-  35%          { opacity: 0; transform: scale(0.4) rotate(40deg); }
-  100%         { opacity: 0; transform: scale(0.4) rotate(40deg); }
+  0%, 20% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  25%      { opacity: 1; transform: scale(1.1) rotate(20deg); }
+  35%      { opacity: 0; transform: scale(0.4) rotate(40deg); }
+  100%     { opacity: 0; transform: scale(0.4) rotate(40deg); }
 }
 
 
-// ---- Inner pearl frame --------------------------------------
+// ---- Inner frame ---------------------------------------------
 
 .envelope__frame {
   position: absolute;
-  inset: 8px;
+  inset: calc(var(--env-w) * 8 / 540);
   border: 1.5px solid rgba(#fff, 0.55);
   border-radius: 3px;
   pointer-events: none;
@@ -323,7 +329,7 @@ body {
 }
 
 
-// ---- Bottom call-to-action ----------------------------------
+// ---- Click-me footer -----------------------------------------
 
 .click-me {
   display: flex;
@@ -335,12 +341,10 @@ body {
   font-size: clamp(1.25rem, 4vw, 2.25rem);
   color: $text-dark;
 
-  // Arrow motion is driven by js/arrow-bounce.js (no CSS animation here,
-  // so the JS transform on translateY is never overridden or fought with).
   &__arrow {
     font-size: clamp(1.5rem, 4vw, 2rem);
-    display: inline-block;          // required for transform to apply to inline elements
-    will-change: transform;         // matches the hint set by the JS for smooth compositing
+    display: inline-block;
+    will-change: transform;
     line-height: 1;
   }
 
@@ -350,12 +354,25 @@ body {
 }
 
 
-// ---- Small-screen polish ------------------------------------
+// ---- Small-screen tweaks -------------------------------------
 
 @media (max-width: 480px) {
-  body { padding: 20px 12px; }
-  .envelope-stage { margin: 8px 0; }
-  .birthday-title { line-height: 1.1; }
+  body {
+    padding: 20px 12px;
+  }
+
+  .envelope {
+    // Body padding narrows to 12px each side = 24px total gutter
+    --env-w: #{"min(540px, calc(100vw - 24px))"};
+  }
+
+  .envelope-stage {
+    margin: 8px 0;
+  }
+
+  .birthday-title {
+    line-height: 1.1;
+  }
 }
 
 @media (max-height: 640px) {
@@ -364,9 +381,7 @@ body {
 }
 
 
-// ---- Accessibility: reduced motion --------------------------
-// Disables every decorative animation when the user has requested
-// reduced motion. The JS bounce already self-disables in this case.
+// ---- Reduced motion ------------------------------------------
 
 @media (prefers-reduced-motion: reduce) {
   .seal__character,
