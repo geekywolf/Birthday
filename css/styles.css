@@ -34,27 +34,29 @@ body {
 }
 
 .envelope-stage {
-  --env-scale: min(1, calc((100vw - 64px) / 540px));
-  width: calc(540px * var(--env-scale));
-  height: calc(360px * var(--env-scale));
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   margin: 16px 0;
 }
 
 .envelope {
+  --env-w: min(540px, calc(100vw - 32px));
+  --env-h: calc(var(--env-w) * 2 / 3);
+  --half-w: calc(var(--env-w) / 2);
+  --half-h: calc(var(--env-h) / 2);
+  --seal-sz: calc(var(--env-w) * 78 / 540);
+  --seal-fn: calc(var(--seal-sz) * 44 / 78);
   position: relative;
-  width: 540px;
-  height: 360px;
+  width: var(--env-w);
+  height: var(--env-h);
   cursor: pointer;
-  transform: scale(var(--env-scale));
-  transform-origin: center center;
   filter: drop-shadow(0 14px 36px rgba(230, 62, 145, 0.55));
   transition: transform 0.35s ease;
 }
 .envelope:hover {
-  transform: scale(calc(var(--env-scale) * 1.02)) translateY(-4px);
+  transform: translateY(-4px) scale(1.02);
 }
 
 .envelope__body {
@@ -74,36 +76,36 @@ body {
 .flap--bottom {
   bottom: 0;
   left: 0;
-  border-left: 270px solid transparent;
-  border-right: 270px solid transparent;
-  border-bottom: 180px solid #ff73b8;
+  border-left: var(--half-w) solid transparent;
+  border-right: var(--half-w) solid transparent;
+  border-bottom: var(--half-h) solid #ff73b8;
   z-index: 1;
 }
 
 .flap--left {
   top: 0;
   left: 0;
-  border-top: 180px solid transparent;
-  border-bottom: 180px solid transparent;
-  border-left: 270px solid #f24aa0;
+  border-top: var(--half-h) solid transparent;
+  border-bottom: var(--half-h) solid transparent;
+  border-left: var(--half-w) solid #f24aa0;
   z-index: 2;
 }
 
 .flap--right {
   top: 0;
   right: 0;
-  border-top: 180px solid transparent;
-  border-bottom: 180px solid transparent;
-  border-right: 270px solid #f24aa0;
+  border-top: var(--half-h) solid transparent;
+  border-bottom: var(--half-h) solid transparent;
+  border-right: var(--half-w) solid #f24aa0;
   z-index: 2;
 }
 
 .flap--top {
   top: 0;
   left: 0;
-  border-left: 270px solid transparent;
-  border-right: 270px solid transparent;
-  border-top: 180px solid #e63e91;
+  border-left: var(--half-w) solid transparent;
+  border-right: var(--half-w) solid transparent;
+  border-top: var(--half-h) solid #e63e91;
   z-index: 3;
 }
 
@@ -111,17 +113,15 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 78px;
-  height: 78px;
+  width: var(--seal-sz);
+  height: var(--seal-sz);
   border-radius: 50%;
   background: radial-gradient(circle at 32% 30%, #ffe27a 0%, #f5c842 55%, rgb(242.9497487437, 188.7236180905, 27.2502512563) 100%);
   border: 3px solid #c9a82c;
   display: grid;
   place-items: center;
-  text-align: center;
   text-decoration: none;
   transform: translate(-50%, -50%);
-  transform-origin: center center;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   box-shadow: 0 0 0 4px rgba(245, 200, 66, 0.3), 0 0 24px rgba(201, 168, 44, 0.55);
   z-index: 10;
@@ -168,7 +168,7 @@ body {
 
 .seal__character {
   font-family: "Segoe UI Symbol", "Apple Color Emoji", "Segoe UI Emoji", serif;
-  font-size: 44px;
+  font-size: var(--seal-fn);
   line-height: 1;
   color: #b8242a;
   font-weight: 700;
@@ -227,7 +227,7 @@ body {
 }
 .envelope__frame {
   position: absolute;
-  inset: 8px;
+  inset: calc(var(--env-w) * 8 / 540);
   border: 1.5px solid rgba(255, 255, 255, 0.55);
   border-radius: 3px;
   pointer-events: none;
@@ -257,6 +257,9 @@ body {
 @media (max-width: 480px) {
   body {
     padding: 20px 12px;
+  }
+  .envelope {
+    --env-w: min(540px, calc(100vw - 24px));
   }
   .envelope-stage {
     margin: 8px 0;
